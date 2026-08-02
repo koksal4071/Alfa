@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alfa — konuşma pratiği</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg-1:#050810;
+    --bg-2:#02030a;
+    --accent:#ff5a3c;
+    --purple:#6d8bd1;
+    --cream:#eef1f8;
+    --muted:#7c88a8;
+    --pill-bg:#0d1424;
+    --pill-border:#1f2c47;
+    --panel-bg:#0e1830;
+    --panel-border:#22355c;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% 8%, #10214a 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 15% 100%, #0a1330 0%, transparent 55%),
+      radial-gradient(ellipse 700px 500px at 85% 100%, #060a18 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    font-family:'Inter', sans-serif;
+    color:var(--cream);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .page{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:90px 24px 60px;
+  }
+
+  /* Logo */
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:40px;
+    letter-spacing:-0.5px;
+    color:var(--cream);
+  }
+
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:28px;
+  }
+  .bars span{
+    display:block;
+    width:5px;
+    border-radius:2px;
+    background:linear-gradient(180deg, #ff8a3c, var(--accent));
+  }
+  .bars span:nth-child(1){ height:35%; }
+  .bars span:nth-child(2){ height:55%; }
+  .bars span:nth-child(3){ height:75%; }
+  .bars span:nth-child(4){ height:100%; }
+
+  .made-by{
+    margin-top:18px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .made-by .handle{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#0d1424;
+    border:1px solid #1f2c47;
+    padding:6px 14px;
+    border-radius:999px;
+    color:var(--cream);
+    font-weight:500;
+  }
+  .ig-icon{
+    width:14px; height:14px;
+    border:1.5px solid var(--cream);
+    border-radius:5px;
+    position:relative;
+    display:inline-block;
+  }
+  .ig-icon::after{
+    content:'';
+    position:absolute;
+    width:5px; height:5px;
+    border:1.5px solid var(--cream);
+    border-radius:50%;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+  }
+
+  /* Toggle */
+  .toggle{
+    margin-top:56px;
+    display:inline-flex;
+    background:var(--pill-bg);
+    border:1px solid var(--pill-border);
+    border-radius:999px;
+    padding:5px;
+    gap:4px;
+  }
+  .toggle button{
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:11px 22px;
+    border-radius:999px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:all .2s ease;
+  }
+  .toggle button .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--purple);
+    display:inline-block;
+  }
+  .toggle button.active{
+    background:linear-gradient(180deg, #ff7a52, var(--accent));
+    color:#1a0a06;
+  }
+  .toggle button.active .dot{ display:none; }
+  .toggle button:not(.active):hover{ color:var(--cream); }
+
+  /* Category dropdown (Anında mode only) */
+  .cat-wrap{
+    margin-top:28px;
+    position:relative;
+    display:flex;
+    justify-content:center;
+    max-height:0;
+    opacity:0;
+    overflow:visible;
+    transition:max-height .35s ease, opacity .3s ease, margin .35s ease;
+    pointer-events:none;
+  }
+  .cat-wrap.shown{
+    max-height:80px;
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .cat-trigger{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--pill-bg);
+    border:1px solid var(--pill-border);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:11px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:border-color .2s ease, transform .15s ease;
+  }
+  .cat-trigger:hover{ border-color:var(--accent); }
+  .cat-trigger .spark{ color:var(--accent); }
+  .cat-trigger .chev{
+    color:var(--muted);
+    font-size:11px;
+    transition:transform .2s ease;
+    margin-left:2px;
+  }
+  .cat-trigger.open .chev{ transform:rotate(180deg); }
+
+  .cat-panel{
+    position:absolute;
+    top:calc(100% + 10px);
+    left:50%;
+    transform:translateX(-50%) translateY(-8px) scale(.97);
+    width:260px;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    border-radius:16px;
+    padding:8px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55);
+    max-height:280px;
+    overflow-y:auto;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .18s ease, transform .18s ease, visibility .18s;
+    z-index:50;
+  }
+  .cat-panel.open{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(-50%) translateY(0) scale(1);
+  }
+  .cat-panel::-webkit-scrollbar{ width:10px; }
+  .cat-panel::-webkit-scrollbar-track{ background:transparent; }
+  .cat-panel::-webkit-scrollbar-thumb{ background:#cfc7d6; border-radius:10px; border:2px solid var(--panel-bg); }
+
+  .cat-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
+    color:#a9b6d6;
+    transition:background .15s ease, color .15s ease;
+  }
+  .cat-item:hover{ background:#182644; color:var(--cream); }
+  .cat-item .emoji{ font-size:15px; width:18px; text-align:center; }
+  .cat-item.selected{
+    background:linear-gradient(90deg, #24345f, #1a2748);
+    color:var(--accent);
+  }
+  .cat-item.selected .emoji{ filter:none; }
+
+  .subtitle{
+    margin-top:22px;
+    max-width:460px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14.5px;
+    line-height:1.6;
+    transition:opacity .2s ease;
+  }
+
+  /* Topic card */
+  .topic{
+    margin-top:64px;
+    text-align:center;
+    max-width:720px;
+    position:relative;
+    padding:0 60px;
+  }
+  .quote-mark{
+    font-family:'Playfair Display', serif;
+    font-size:52px;
+    color:#233257;
+    position:absolute;
+    top:-18px;
+    transition:color .5s ease, transform .5s ease;
+  }
+  .quote-mark.left{ left:0; }
+  .quote-mark.right{ right:0; transform:scaleX(-1); }
+  .quote-mark.pulse{ color:var(--accent); }
+
+  .eyebrow{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:3px;
+    color:var(--accent);
+    transition:opacity .2s ease;
+  }
+
+  .topic-title{
+    margin-top:18px;
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:56px;
+    line-height:1.15;
+    color:var(--cream);
+    letter-spacing:-0.5px;
+    transition:color .09s ease, transform .09s ease;
+  }
+  .topic-title.flowing{
+    color:var(--accent);
+    transform:translateY(-3px);
+  }
+
+  /* Actions */
+  .actions{
+    margin-top:64px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .btn{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:14px 26px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .btn:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn:active{ transform:translateY(0); }
+  .btn:disabled{ opacity:.7; cursor:default; transform:none; }
+
+  .btn-primary{
+    background:linear-gradient(180deg, #ff7a52, var(--accent));
+    color:#1a0a06;
+  }
+
+  .spinner{
+    width:13px; height:13px;
+    border-radius:50%;
+    border:2px solid rgba(26,10,6,.35);
+    border-top-color:#1a0a06;
+    display:none;
+    animation:spin .6s linear infinite;
+  }
+  .btn-primary.loading .spinner{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .btn-secondary{
+    background:#0d1424;
+    border:1px solid #1f2c47;
+    color:var(--cream);
+  }
+
+  .btn-icon{
+    width:44px; height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#0d1424;
+    border:1px solid #1f2c47;
+    color:var(--muted);
+    cursor:pointer;
+    padding:0;
+    transition:transform .15s ease, color .15s ease;
+  }
+  .btn-icon:hover{ color:var(--cream); transform:rotate(35deg); }
+
+  /* Research timer */
+  .timer-card{
+    margin-top:64px;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    opacity:0;
+    transform:translateY(10px) scale(.96);
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .timer-card.shown{
+    display:flex;
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+
+  .timer-ring-wrap{
+    position:relative;
+    width:150px;
+    height:150px;
+  }
+  .timer-ring-wrap svg{ transform:rotate(-90deg); }
+  .timer-ring-track{
+    fill:none;
+    stroke:#0f1a30;
+    stroke-width:8;
+  }
+  .timer-ring-progress{
+    fill:none;
+    stroke:url(#timerGrad);
+    stroke-width:8;
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear;
+  }
+  .timer-time{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:30px;
+    color:var(--cream);
+    letter-spacing:.5px;
+  }
+
+  .timer-label{
+    font-size:13px;
+    color:var(--muted);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  .timer-label.done{ color:var(--accent); }
+
+  .timer-controls{
+    display:flex;
+    gap:10px;
+  }
+  .timer-btn{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .timer-btn:hover{ filter:brightness(1.1); }
+  .timer-btn.pause{
+    background:#0d1424;
+    border:1px solid #1f2c47;
+    color:var(--cream);
+  }
+  .timer-btn.stop{
+    background:transparent;
+    border:1px solid #1f2c47;
+    color:var(--muted);
+  }
+  .timer-btn.stop:hover{ color:var(--cream); border-color:var(--accent); }
+
+  .timer-card.pulse .timer-ring-wrap{
+    animation:ringPulse 1s ease-in-out infinite;
+  }
+  @keyframes ringPulse{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.05); }
+  }
+
+  @media (max-width:600px){
+    .topic-title{ font-size:36px; }
+    .brand{ font-size:30px; }
+    .topic{ padding:0 30px; }
+    .quote-mark{ display:none; }
+    .actions{ width:100%; }
+    .btn-secondary, .btn-primary{ flex:1 1 auto; }
+    .cat-panel{ width:220px; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <span class="bars"><span></span><span></span><span></span><span></span></span>
+      Alfa
+    </div>
+
+    <div class="made-by">
+      made by
+      <span class="handle"><span class="ig-icon"></span>@kksl_mr.abdullah</span>
+    </div>
+
+    <div class="toggle">
+      <button id="btnInstant" class="active"><span class="dot"></span>Anında</button>
+      <button id="btnDeep">🔍 Derin Araştırma</button>
+    </div>
+
+    <div class="cat-wrap shown" id="catWrap">
+      <button class="cat-trigger" id="catTrigger">
+        <span class="spark" id="catEmoji">✨</span>
+        <span id="catLabel">Genel</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="cat-panel" id="catPanel"></div>
+    </div>
+
+    <p class="subtitle" id="subtitle">Bir konu çevir, araştırma sayacını kur, hazır olduğunda konuşma sayacını başlat.</p>
+
+    <div class="topic">
+      <span class="quote-mark left" id="qLeft">&ldquo;</span>
+      <div class="eyebrow">KONUN</div>
+      <h1 class="topic-title" id="topicTitle">The Uncanny Valley</h1>
+      <span class="quote-mark right" id="qRight">&ldquo;</span>
+    </div>
+
+    <div class="actions" id="actions">
+      <button class="btn btn-primary" id="reroll"><span class="spinner"></span><span id="rerollLabel">Tekrar çevir</span></button>
+      <button class="btn btn-secondary" id="startResearch">10 dk araştırma başlat</button>
+      <button class="btn-icon" id="settings" title="Ayarlar">⚙️</button>
+    </div>
+
+    <div class="timer-card" id="timerCard">
+      <div class="timer-ring-wrap">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff8a3c"/>
+              <stop offset="100%" stop-color="#ff5a3c"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-ring-track" cx="75" cy="75" r="66"></circle>
+          <circle class="timer-ring-progress" id="timerRing" cx="75" cy="75" r="66"></circle>
+        </svg>
+        <div class="timer-time" id="timerTime">10:00</div>
+      </div>
+      <div class="timer-label" id="timerLabel">Araştırma sürüyor</div>
+      <div class="timer-controls">
+        <button class="timer-btn pause" id="timerPause">Duraklat</button>
+        <button class="timer-btn stop" id="timerStop">Bitir</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const categories = [
+    { key:'genel',    emoji:'✨', label:'Genel',
+      topics:["The Uncanny Valley","Digital Minimalism","The Paradox of Choice","Second Language Acquisition","The Attention Economy","Cultural Relativism","The Streisand Effect","Parasocial Relationships","The Overton Window","Survivorship Bias","The Dunning-Kruger Effect","Nostalgia and Memory","The Bystander Effect"] },
+    { key:'finans',   emoji:'💰', label:'Kişisel Finans',
+      topics:["Compound Interest","The FIRE Movement","Emergency Funds","Lifestyle Inflation","Dollar-Cost Averaging","Behavioral Investing","The Latte Factor","Passive Income Myths","Credit Score Basics","Diversification","Inflation and Savings","Budgeting Methods","Tax-Advantaged Accounts"] },
+    { key:'girisim',  emoji:'🚀', label:'Girişimcilik',
+      topics:["Minimum Viable Product","Bootstrapping vs Funding","Product-Market Fit","The Lean Startup","First-Mover Advantage","Founder Burnout","Pivoting Strategies","Solo Founders","Customer Discovery","Cofounder Conflicts","Building in Public","Side Hustles to Startups"] },
+    { key:'startup',  emoji:'🌱', label:'Startuplar',
+      topics:["Unicorn Valuations","Venture Capital Cycles","Startup Graveyards","Equity and Vesting","Growth Hacking","The Series A Crunch","Startup Culture Myths","Exit Strategies","Cap Table Basics","Down Rounds","Accelerators vs Incubators","Founder-Market Fit"] },
+    { key:'teknoloji',emoji:'🤖', label:'Teknoloji / AI',
+      topics:["Artificial General Intelligence","The Turing Test","Algorithmic Bias","Open Source AI","Neural Networks","The Singularity","Data Privacy","Human-AI Collaboration","Quantum Computing","The Metaverse","Autonomous Vehicles","Cybersecurity Basics","AI and Creativity"] },
+    { key:'fitness',  emoji:'💪', label:'Fitness',
+      topics:["Progressive Overload","Muscle Memory","HIIT vs Steady State","Recovery and Sleep","Mind-Muscle Connection","Functional Training","The Plateau Effect","Mobility Training","Strength vs Hypertrophy","Cardio Myths","Injury Prevention","Training Periodization"] },
+    { key:'beslenme', emoji:'🥗', label:'Beslenme',
+      topics:["Intermittent Fasting","Macronutrient Balance","Gut Microbiome","Processed Food Myths","Meal Prepping","Sugar Addiction","Plant-Based Diets","Hydration Habits","Protein Requirements","Emotional Eating","Food Labels Explained","Micronutrient Deficiencies","Mindful Eating"] },
+    { key:'verimlilik',emoji:'⚡', label:'Verimlilik',
+      topics:["Deep Work","The Pomodoro Technique","Time Blocking","Parkinson's Law","The Eisenhower Matrix","Digital Detox","Habit Stacking","Single-Tasking","The Two-Minute Rule","Energy Management","Batch Processing Tasks","Saying No Effectively"] },
+  ];
+
+  let currentCategory = categories[0];
+  let currentTopic = currentCategory.topics[0];
+
+  const titleEl = document.getElementById('topicTitle');
+  const catTrigger = document.getElementById('catTrigger');
+  const catPanel = document.getElementById('catPanel');
+  const catLabel = document.getElementById('catLabel');
+  const catEmoji = document.getElementById('catEmoji');
+  const catWrap = document.getElementById('catWrap');
+  const qLeft = document.getElementById('qLeft');
+  const qRight = document.getElementById('qRight');
+  const rerollBtn = document.getElementById('reroll');
+  const rerollLabel = document.getElementById('rerollLabel');
+
+  function renderPanel(){
+    catPanel.innerHTML = '';
+    categories.forEach(cat => {
+      const item = document.createElement('div');
+      item.className = 'cat-item' + (cat.key === currentCategory.key ? ' selected' : '');
+      item.innerHTML = `<span class="emoji">${cat.emoji}</span><span>${cat.label}</span>`;
+      item.addEventListener('click', () => {
+        if (cat.key !== currentCategory.key){
+          currentCategory = cat;
+          catLabel.textContent = cat.label;
+          catEmoji.textContent = cat.emoji;
+          closePanel();
+          flowToTopic(cat.topics[Math.floor(Math.random()*cat.topics.length)], cat.topics);
+        } else {
+          closePanel();
+        }
+      });
+      catPanel.appendChild(item);
+    });
+  }
+
+  function openPanel(){
+    renderPanel();
+    catPanel.classList.add('open');
+    catTrigger.classList.add('open');
+  }
+  function closePanel(){
+    catPanel.classList.remove('open');
+    catTrigger.classList.remove('open');
+  }
+  catTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (catPanel.classList.contains('open')) closePanel(); else openPanel();
+  });
+  document.addEventListener('click', (e) => {
+    if (!catPanel.contains(e.target) && e.target !== catTrigger) closePanel();
+  });
+
+  // "Flow" animation: quick flicker through a few random topics, then settle
+  let flowing = false;
+  function flowToTopic(finalTopic, pool){
+    if (flowing) return;
+    flowing = true;
+    rerollBtn.disabled = true;
+    rerollBtn.classList.add('loading');
+    rerollLabel.textContent = 'Çevriliyor';
+    qLeft.classList.add('pulse');
+    qRight.classList.add('pulse');
+
+    let ticks = 0;
+    const maxTicks = 8;
+    const interval = setInterval(() => {
+      ticks++;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      titleEl.textContent = (ticks === maxTicks) ? finalTopic : pick;
+      titleEl.classList.add('flowing');
+      setTimeout(() => titleEl.classList.remove('flowing'), 70);
+
+      if (ticks >= maxTicks){
+        clearInterval(interval);
+        currentTopic = finalTopic;
+        setTimeout(() => {
+          flowing = false;
+          rerollBtn.disabled = false;
+          rerollBtn.classList.remove('loading');
+          rerollLabel.textContent = 'Tekrar çevir';
+          qLeft.classList.remove('pulse');
+          qRight.classList.remove('pulse');
+        }, 100);
+      }
+    }, 110);
+  }
+
+  rerollBtn.addEventListener('click', () => {
+    const pool = currentCategory.topics;
+    let next;
+    do { next = pool[Math.floor(Math.random() * pool.length)]; }
+    while (next === currentTopic && pool.length > 1);
+    flowToTopic(next, pool);
+  });
+
+  const btnInstant = document.getElementById('btnInstant');
+  const btnDeep = document.getElementById('btnDeep');
+  const subtitle = document.getElementById('subtitle');
+
+  btnInstant.addEventListener('click', () => {
+    btnInstant.classList.add('active');
+    btnDeep.classList.remove('active');
+    catWrap.classList.add('shown');
+    subtitle.textContent = 'Bir konu çevir, hazır olduğunda konuşma sayacını başlat.';
+  });
+  btnDeep.addEventListener('click', () => {
+    btnDeep.classList.add('active');
+    btnInstant.classList.remove('active');
+    catWrap.classList.remove('shown');
+    closePanel();
+    subtitle.textContent = 'Bir konu çevir, araştırma sayacını kur, hazır olduğunda konuşma sayacını başlat.';
+  });
+
+  /* ---- Research timer ---- */
+  const TOTAL_SECONDS = 10 * 60;
+  const RING_R = 66;
+  const RING_C = 2 * Math.PI * RING_R;
+
+  const actionsRow = document.getElementById('actions');
+  const timerCard = document.getElementById('timerCard');
+  const timerTime = document.getElementById('timerTime');
+  const timerRing = document.getElementById('timerRing');
+  const timerLabel = document.getElementById('timerLabel');
+  const timerPauseBtn = document.getElementById('timerPause');
+  const timerStopBtn = document.getElementById('timerStop');
+  const startResearchBtn = document.getElementById('startResearch');
+
+  timerRing.style.strokeDasharray = RING_C;
+  timerRing.style.strokeDashoffset = 0;
+
+  let remaining = TOTAL_SECONDS;
+  let timerInterval = null;
+  let isPaused = false;
+
+  function formatTime(s){
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return `${m}:${sec}`;
+  }
+
+  function updateTimerDisplay(){
+    timerTime.textContent = formatTime(remaining);
+    const offset = RING_C * (1 - remaining / TOTAL_SECONDS);
+    timerRing.style.strokeDashoffset = offset;
+  }
+
+  function tick(){
+    if (isPaused) return;
+    remaining--;
+    updateTimerDisplay();
+    if (remaining <= 0){
+      finishTimer();
+    }
+  }
+
+  function startResearchTimer(){
+    remaining = TOTAL_SECONDS;
+    isPaused = false;
+    timerPauseBtn.textContent = 'Duraklat';
+    timerLabel.textContent = 'Araştırma sürüyor';
+    timerLabel.classList.remove('done');
+    timerCard.classList.remove('pulse');
+    updateTimerDisplay();
+
+    actionsRow.style.display = 'none';
+    timerCard.classList.add('shown');
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  function finishTimer(){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    remaining = 0;
+    updateTimerDisplay();
+    timerLabel.textContent = 'Süre doldu — konuşma zamanı!';
+    timerLabel.classList.add('done');
+    timerCard.classList.add('pulse');
+    timerPauseBtn.style.visibility = 'hidden';
+  }
+
+  function stopTimer(){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isPaused = false;
+    timerCard.classList.remove('shown', 'pulse');
+    timerPauseBtn.style.visibility = 'visible';
+    setTimeout(() => { actionsRow.style.display = 'flex'; }, 250);
+  }
+
+  startResearchBtn.addEventListener('click', startResearchTimer);
+
+  timerPauseBtn.addEventListener('click', () => {
+    isPaused = !isPaused;
+    timerPauseBtn.textContent = isPaused ? 'Devam et' : 'Duraklat';
+    timerLabel.textContent = isPaused ? 'Duraklatıldı' : 'Araştırma sürüyor';
+  });
+
+  timerStopBtn.addEventListener('click', stopTimer);
+</script>
+</body>
+</html>
